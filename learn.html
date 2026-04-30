@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Learning Dashboard — AY Labs Baking School</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=Cormorant+Garamond:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --gold: #C9A84C;
+  --gold-light: #E8C97A;
+  --black: #0A0A0A;
+  --dark: #111111;
+  --dark2: #1A1A1A;
+  --dark3: #222222;
+  --white: #FAFAF7;
+  --text-muted: #888880;
+  --error: #ff6b6b;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-accent: 'Cormorant Garamond', serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-body);
+  min-height: 100vh;
+}
+
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.03;
+  pointer-events:none;
+  z-index: 1000;
+}
+
+/* TOP NAV */
+.dashboard-nav {
+  background: var(--dark);
+  border-bottom: 1px solid rgba(201,168,76,0.15);
+  padding: 16px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(10px);
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-mark {
+  width: 36px; height: 36px;
+  background: var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 14px;
+  color: var(--black);
+}
+
+.nav-brand-text {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.nav-brand-text span {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--gold);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.nav-user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.user-name {
+  font-size: 13px;
+  font-weight: 500;
+  text-align: right;
+}
+
+.user-name span {
+  display: block;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+.user-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: rgba(201,168,76,0.15);
+  border: 1px solid rgba(201,168,76,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.btn-logout {
+  background: transparent;
+  border: 1px solid rgba(201,168,76,0.3);
+  color: var(--gold);
+  padding: 8px 16px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-logout:hover {
+  background: rgba(201,168,76,0.1);
+  border-color: var(--gold);
+}
+
+/* PENDING STATE */
+.pending-screen {
+  min-height: calc(100vh - 70px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.pending-box {
+  max-width: 540px;
+  background: linear-gradient(135deg, var(--dark2) 0%, rgba(251,191,36,0.05) 100%);
+  border: 1px solid rgba(251,191,36,0.3);
+  padding: 56px 40px;
+}
+
+.pending-icon {
+  font-size: 56px;
+  margin-bottom: 24px;
+  display: inline-block;
+  animation: pulse 2.5s ease infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.08); opacity: 0.85; }
+}
+
+.pending-title {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 900;
+  margin-bottom: 14px;
+  line-height: 1.1;
+}
+
+.pending-title em {
+  color: var(--warning);
+  font-style: italic;
+}
+
+.pending-desc {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.8;
+  margin-bottom: 28px;
+}
+
+.pending-status {
+  background: rgba(251,191,36,0.08);
+  border: 1px solid rgba(251,191,36,0.3);
+  padding: 16px 20px;
+  margin-bottom: 28px;
+  font-size: 13px;
+  color: var(--warning);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-dot {
+  width: 8px; height: 8px;
+  background: var(--warning);
+  border-radius: 50%;
+  animation: pulse 1.5s ease infinite;
+}
+
+.contact-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.contact-btn {
+  background: transparent;
+  border: 1px solid rgba(201,168,76,0.3);
+  color: var(--gold);
+  padding: 14px 24px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.contact-btn:hover {
+  background: rgba(201,168,76,0.1);
+  border-color: var(--gold);
+}
+
+/* APPROVED — DASHBOARD */
+.dashboard-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px;
+}
+
+.welcome-section {
+  margin-bottom: 40px;
+}
+
+.welcome-eyebrow {
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+.welcome-title {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4vw, 44px);
+  font-weight: 900;
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+
+.welcome-title em {
+  color: var(--gold);
+  font-style: italic;
+}
+
+.welcome-desc {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.progress-bar-wrap {
+  background: var(--dark2);
+  border: 1px solid rgba(201,168,76,0.15);
+  padding: 20px 24px;
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.progress-info {
+  flex: 1;
+}
+
+.progress-label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.progress-text {
+  font-size: 13px;
+  color: var(--white);
+}
+
+.progress-bar {
+  flex: 2;
+  height: 8px;
+  background: rgba(255,255,255,0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 100%);
+  transition: width 0.6s ease;
+}
+
+.progress-percent {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--gold);
+}
+
+/* MAIN VIDEO */
+.video-section {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 30px;
+  margin-bottom: 50px;
+}
+
+.video-player-wrap {
+  background: var(--dark2);
+  border: 1px solid rgba(201,168,76,0.15);
+}
+
+.main-video {
+  width: 100%;
+  aspect-ratio: 16/9;
+  display: block;
+  background: var(--black);
+}
+
+.video-info {
+  padding: 24px 28px;
+  border-top: 1px solid rgba(201,168,76,0.1);
+}
+
+.video-tag {
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.video-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.video-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* LESSONS LIST */
+.lessons-panel {
+  background: var(--dark2);
+  border: 1px solid rgba(201,168,76,0.15);
+  display: flex;
+  flex-direction: column;
+}
+
+.lessons-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid rgba(201,168,76,0.1);
+}
+
+.lessons-header h3 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.lessons-header p {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+
+.lessons-list {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 500px;
+}
+
+.lesson-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 24px;
+  cursor: pointer;
+  transition: all 0.3s;
+  border-bottom: 1px solid rgba(201,168,76,0.05);
+}
+
+.lesson-item:hover { background: var(--dark3); }
+
+.lesson-item.active {
+  background: rgba(201,168,76,0.06);
+  border-left: 3px solid var(--gold);
+  padding-left: 21px;
+}
+
+.lesson-item.completed .lesson-item-num {
+  background: var(--gold);
+  color: var(--black);
+}
+
+.lesson-item-num {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: rgba(201,168,76,0.1);
+  border: 1px solid rgba(201,168,76,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.lesson-item-info { flex: 1; min-width: 0; }
+
+.lesson-item-title {
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lesson-item-meta {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+
+.lesson-item-icon {
+  font-size: 12px;
+  color: var(--gold);
+  opacity: 0.5;
+}
+
+.lesson-item.completed .lesson-item-icon { opacity: 1; }
+
+/* MODULES GRID */
+.modules-section {
+  margin-top: 50px;
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.section-eyebrow {
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.modules-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.module-card {
+  background: var(--dark2);
+  border: 1px solid rgba(201,168,76,0.08);
+  padding: 28px 26px;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.module-card:hover {
+  border-color: rgba(201,168,76,0.3);
+  transform: translateY(-3px);
+}
+
+.module-icon {
+  font-size: 28px;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.module-tag {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.module-name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.module-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.module-progress {
+  height: 4px;
+  background: rgba(255,255,255,0.05);
+  margin-top: 14px;
+  overflow: hidden;
+}
+
+.module-progress-fill {
+  height: 100%;
+  background: var(--gold);
+  transition: width 0.6s ease;
+}
+
+/* SECURITY BADGE */
+.security-banner {
+  background: rgba(74,222,128,0.05);
+  border: 1px solid rgba(74,222,128,0.2);
+  padding: 14px 24px;
+  margin-bottom: 30px;
+  font-size: 12px;
+  color: var(--success);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .dashboard-nav { padding: 14px 20px; }
+  .dashboard-main { padding: 24px 20px; }
+  .video-section { grid-template-columns: 1fr; }
+  .modules-grid { grid-template-columns: 1fr; }
+  .lessons-list { max-height: 400px; }
+  .nav-user .user-name { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="dashboard-nav">
+  <div class="nav-brand">
+    <div class="nav-mark">AY</div>
+    <div class="nav-brand-text">
+      Baking School
+      <span>Learning Dashboard</span>
+    </div>
+  </div>
+  <div class="nav-user">
+    <div class="user-name" id="userName">
+      Loading...
+      <span id="userPlan">—</span>
+    </div>
+    <div class="user-avatar" id="userAvatar">?</div>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<!-- PENDING (shown when not approved yet) -->
+<div class="pending-screen" id="pendingScreen" style="display:none;">
+  <div class="pending-box">
+    <div class="pending-icon">⏳</div>
+    <h1 class="pending-title">Almost There,<br/><em id="pendingName">Student!</em></h1>
+    <p class="pending-desc">
+      Your account is created and waiting for payment confirmation. Once we verify your payment, you'll get instant access to all video lessons, recipes, and the private student community.
+    </p>
+
+    <div class="pending-status">
+      <div class="status-dot"></div>
+      <span>Status: Pending Payment Verification</span>
+    </div>
+
+    <div style="background: rgba(201,168,76,0.06); border: 1px solid rgba(201,168,76,0.2); padding: 20px; margin-bottom: 20px; text-align:left;">
+      <div style="font-size: 11px; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; margin-bottom: 12px;">📋 Next Steps</div>
+      <ol style="color: var(--text-muted); font-size: 13px; line-height: 1.9; padding-left: 20px;">
+        <li>Pay your selected plan via CBE, Telebirr, or Awash</li>
+        <li>Send the payment screenshot to our Telegram</li>
+        <li>We approve you within 24 hours</li>
+        <li>Refresh this page to access your lessons</li>
+      </ol>
+    </div>
+
+    <div class="contact-row">
+      <a href="https://t.me/aylabspastry" class="contact-btn">📨 Send Payment to Telegram</a>
+      <a href="https://wa.me/251900000000" class="contact-btn">💬 WhatsApp Us</a>
+    </div>
+  </div>
+</div>
+
+<!-- APPROVED — FULL DASHBOARD -->
+<div id="approvedScreen" style="display:none;">
+  <div class="dashboard-main">
+
+    <div class="welcome-section">
+      <div class="welcome-eyebrow">Welcome Back</div>
+      <h1 class="welcome-title">Hello, <em id="welcomeName">Student</em></h1>
+      <p class="welcome-desc">Pick up where you left off. Your full library is unlocked.</p>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-info">
+          <div class="progress-label">Your Progress</div>
+          <div class="progress-text" id="progressText">0 of 25 lessons completed</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%;"></div></div>
+        <div class="progress-percent" id="progressPercent">0%</div>
+      </div>
+    </div>
+
+    <div class="security-banner">
+      🔒 You're securely logged in. This content is for AY Labs students only — please do not share.
+    </div>
+
+    <!-- VIDEO + LESSONS -->
+    <div class="video-section">
+      <div class="video-player-wrap">
+        <video class="main-video" controls preload="metadata" id="mainVideo" controlsList="nodownload">
+          <source src="baking-intro.mp4" type="video/mp4"/>
+        </video>
+        <div class="video-info">
+          <div class="video-tag">Module 01 · Lesson 1</div>
+          <div class="video-title" id="currentVideoTitle">Bakery Foundations</div>
+          <div class="video-meta">Instructor: AY Labs Pastry Chef · Intro lesson</div>
+        </div>
+      </div>
+
+      <div class="lessons-panel">
+        <div class="lessons-header">
+          <h3>Course Lessons</h3>
+          <p>Click any lesson to start watching</p>
+        </div>
+        <div class="lessons-list" id="lessonsList">
+          <!-- populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULES -->
+    <div class="modules-section">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">Course Modules</div>
+          <h2 class="section-title">Your Curriculum</h2>
+        </div>
+      </div>
+
+      <div class="modules-grid">
+        <div class="module-card">
+          <span class="module-icon">🍪</span>
+          <div class="module-tag">Module 01</div>
+          <div class="module-name">Cookies & Sweet Treats</div>
+          <div class="module-meta">5 Lessons · Beginner</div>
+          <div class="module-progress"><div class="module-progress-fill" style="width: 20%;"></div></div>
+        </div>
+        <div class="module-card">
+          <span class="module-icon">🥐</span>
+          <div class="module-tag">Module 02</div>
+          <div class="module-name">Pastry Mastery</div>
+          <div class="module-meta">4 Lessons · Intermediate</div>
+          <div class="module-progress"><div class="module-progress-fill" style="width: 0%;"></div></div>
+        </div>
+        <div class="module-card">
+          <span class="module-icon">🎂</span>
+          <div class="module-tag">Module 03</div>
+          <div class="module-name">Cakes & Celebration</div>
+          <div class="module-meta">5 Lessons · All Levels</div>
+          <div class="module-progress"><div class="module-progress-fill" style="width: 0%;"></div></div>
+        </div>
+        <div class="module-card">
+          <span class="module-icon">🍞</span>
+          <div class="module-tag">Module 04</div>
+          <div class="module-name">Bread & Bakery</div>
+          <div class="module-meta">4 Lessons · Hands-On</div>
+          <div class="module-progress"><div class="module-progress-fill" style="width: 0%;"></div></div>
+        </div>
+        <div class="module-card">
+          <span class="module-icon">🍬</span>
+          <div class="module-tag">Module 05</div>
+          <div class="module-name">Sweets & Chocolates</div>
+          <div class="module-meta">3 Lessons · Creative</div>
+          <div class="module-progress"><div class="module-progress-fill" style="width: 0%;"></div></div>
+        </div>
+        <div class="module-card">
+          <span class="module-icon">💼</span>
+          <div class="module-tag">Module 06</div>
+          <div class="module-name">Start Your Bakery</div>
+          <div class="module-meta">4 Lessons · Business</div>
+          <div class="module-progress"><div class="module-progress-fill" style="width: 0%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ============================================
+// AUTH GATE — only logged-in approved users
+// ============================================
+
+const SESSION_KEY = 'aylabs_session';
+const STORAGE_KEY = 'aylabs_users';
+
+const lessons = [
+  // Module 01 - Cookies & Sweet Treats (5 lessons)
+  { id: 1, title: 'Welcome & Bakery Foundations', duration: 'Intro', module: 'Module 01' },
+  { id: 2, title: 'Butter Cookie Fundamentals', duration: 'Lesson', module: 'Module 01' },
+  { id: 3, title: 'Chocolate Chip & Variations', duration: 'Lesson', module: 'Module 01' },
+  { id: 4, title: 'Ethiopian Sweet Specialties', duration: 'Lesson', module: 'Module 01' },
+  { id: 5, title: 'Cookie Decoration Techniques', duration: 'Lesson', module: 'Module 01' },
+
+  // Module 02 - Pastry Mastery (4 lessons)
+  { id: 6, title: 'Intro to Laminated Doughs', duration: 'Lesson', module: 'Module 02' },
+  { id: 7, title: 'Croissant Step-by-Step', duration: 'Lesson', module: 'Module 02' },
+  { id: 8, title: 'Puff Pastry Mastery', duration: 'Lesson', module: 'Module 02' },
+  { id: 9, title: 'Sweet & Savory Pastries', duration: 'Lesson', module: 'Module 02' },
+
+  // Module 03 - Cakes & Celebration (5 lessons)
+  { id: 10, title: 'Layer Cake Foundations', duration: 'Lesson', module: 'Module 03' },
+  { id: 11, title: 'Buttercream & Frosting', duration: 'Lesson', module: 'Module 03' },
+  { id: 12, title: 'Fondant Basics', duration: 'Lesson', module: 'Module 03' },
+  { id: 13, title: 'Cake Decoration Mastery', duration: 'Lesson', module: 'Module 03' },
+  { id: 14, title: 'Birthday & Wedding Cakes', duration: 'Lesson', module: 'Module 03' },
+
+  // Module 04 - Bread & Bakery (4 lessons)
+  { id: 15, title: 'Bread Science Basics', duration: 'Lesson', module: 'Module 04' },
+  { id: 16, title: 'Sourdough Starter & Loaves', duration: 'Lesson', module: 'Module 04' },
+  { id: 17, title: 'Enriched Breads (Brioche)', duration: 'Lesson', module: 'Module 04' },
+  { id: 18, title: 'Artisan Bread Techniques', duration: 'Lesson', module: 'Module 04' },
+
+  // Module 05 - Sweets & Chocolates (3 lessons)
+  { id: 19, title: 'Ethiopian Traditional Sweets', duration: 'Lesson', module: 'Module 05' },
+  { id: 20, title: 'Truffles & Chocolate Work', duration: 'Lesson', module: 'Module 05' },
+  { id: 21, title: 'Gift Boxes & Presentation', duration: 'Lesson', module: 'Module 05' },
+
+  // Module 06 - Start Your Bakery (4 lessons)
+  { id: 22, title: 'Pricing Your Bakes for Profit', duration: 'Lesson', module: 'Module 06' },
+  { id: 23, title: 'Packaging & Branding', duration: 'Lesson', module: 'Module 06' },
+  { id: 24, title: 'Social Media Marketing', duration: 'Lesson', module: 'Module 06' },
+  { id: 25, title: 'Selling, Delivery & Growth', duration: 'Lesson', module: 'Module 06' },
+];
+
+let currentUser = null;
+
+function getSession() {
+  const s = localStorage.getItem(SESSION_KEY);
+  return s ? JSON.parse(s) : null;
+}
+
+function refreshUser() {
+  const session = getSession();
+  if (!session) return null;
+  // Get latest user data from storage (in case admin approved them)
+  const users = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  const fresh = users.find(u => u.id === session.id);
+  if (fresh) {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(fresh));
+    return fresh;
+  }
+  return session;
+}
+
+function logout() {
+  if (confirm('Logout from your account?')) {
+    localStorage.removeItem(SESSION_KEY);
+    window.location.href = 'login.html';
+  }
+}
+
+function loadDashboard() {
+  currentUser = refreshUser();
+
+  if (!currentUser) {
+    window.location.href = 'login.html';
+    return;
+  }
+
+  // Update nav
+  document.getElementById('userName').childNodes[0].textContent = currentUser.name;
+  document.getElementById('userPlan').textContent =
+    currentUser.plan === 'starter' ? 'Starter Plan' :
+    currentUser.plan === 'full' ? 'Full Course' :
+    currentUser.plan === 'bundle' ? 'Business Bundle' : 'Member';
+  document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+
+  // Show pending or approved view
+  if (currentUser.status !== 'approved') {
+    document.getElementById('pendingScreen').style.display = 'flex';
+    document.getElementById('pendingName').textContent = currentUser.name + '!';
+  } else {
+    document.getElementById('approvedScreen').style.display = 'block';
+    document.getElementById('welcomeName').textContent = currentUser.name;
+    populateLessons();
+    updateProgress();
+  }
+}
+
+function populateLessons() {
+  const list = document.getElementById('lessonsList');
+  const completed = currentUser.completedLessons || [];
+
+  list.innerHTML = lessons.map((l, i) => `
+    <div class="lesson-item ${i === 0 ? 'active' : ''} ${completed.includes(l.id) ? 'completed' : ''}" onclick="playLesson(${l.id}, this)">
+      <div class="lesson-item-num">${completed.includes(l.id) ? '✓' : String(i+1).padStart(2,'0')}</div>
+      <div class="lesson-item-info">
+        <div class="lesson-item-title">${l.title}</div>
+        <div class="lesson-item-meta">${l.module} · ${l.duration}</div>
+      </div>
+      <div class="lesson-item-icon">▶</div>
+    </div>
+  `).join('');
+}
+
+function playLesson(id, el) {
+  document.querySelectorAll('.lesson-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+
+  const lesson = lessons.find(l => l.id === id);
+  document.getElementById('currentVideoTitle').textContent = lesson.title;
+
+  // Mark as completed when watched (demo)
+  if (id === 1) {
+    document.getElementById('mainVideo').play();
+  } else {
+    alert(`📌 "${lesson.title}" — In production, this video would load from your library. For demo, only the intro video is available.`);
+  }
+
+  // Track viewing
+  if (!currentUser.completedLessons.includes(id)) {
+    currentUser.completedLessons.push(id);
+    saveCurrentUser();
+    updateProgress();
+    populateLessons();
+  }
+}
+
+function saveCurrentUser() {
+  const users = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  const idx = users.findIndex(u => u.id === currentUser.id);
+  if (idx !== -1) {
+    users[idx] = currentUser;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+    localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+  }
+}
+
+function updateProgress() {
+  const total = lessons.length;
+  const done = (currentUser.completedLessons || []).length;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('progressText').textContent = `${done} of ${total} lessons completed`;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPercent').textContent = pct + '%';
+}
+
+// Initialize
+window.addEventListener('DOMContentLoaded', loadDashboard);
+
+// Auto-refresh status every 10 seconds (so when admin approves, student sees it)
+setInterval(() => {
+  const fresh = refreshUser();
+  if (fresh && currentUser && fresh.status !== currentUser.status) {
+    location.reload();
+  }
+}, 10000);
+
+// Block right-click on video (basic content protection)
+document.addEventListener('contextmenu', (e) => {
+  if (e.target.tagName === 'VIDEO') e.preventDefault();
+});
+</script>
+</body>
+</html>
